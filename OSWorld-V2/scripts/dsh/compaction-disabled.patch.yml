@@ -1,0 +1,6 @@
+# Raw Harness control: disable the official compaction backend and its
+# optional tool-result pruner. No context-management code is added here.
+- id: compaction-basic
+  disabled: true
+- id: tool-result-pruner
+  disabled: true

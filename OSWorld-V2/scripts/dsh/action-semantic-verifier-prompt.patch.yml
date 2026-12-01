@@ -1,0 +1,4 @@
+- insert:
+    - id: osworld-action-semantic-verifier-prompt
+      name: /home/lzl/OSWorld-V2/scripts/dsh/action-semantic-verifier-prompt.mjs
+

@@ -1,0 +1,20 @@
+- insert:
+    - id: osworld-progress-gate-judge-v2-online
+      name: /home/lzl/OSWorld-V2/scripts/dsh/progress-gate-judge-v2-online.mjs
+
+# The official retry plugin does not include clean partial SSE EOFs in its
+# default retryable set.  Allow one same-step retry for this experimental arm;
+# the failed model attempt cannot commit an assistant message or a GUI action.
+- id: llm-deepseek
+  name: '@deepseek-ai/dsh-llm-deepseek'
+  config:
+    retryPolicy:
+      mode: normal
+      maxRetries: 1
+      retryableCodes:
+        - EMPTY_RESPONSE
+        - RATE_LIMIT
+        - SERVER
+        - TIMEOUT
+        - TRANSPORT
+        - STREAM_CLOSED

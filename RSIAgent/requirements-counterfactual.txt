@@ -1,0 +1,2 @@
+# Optional research dependency. Core MAM and ordinary task runs do not require it.
+river==0.26.1

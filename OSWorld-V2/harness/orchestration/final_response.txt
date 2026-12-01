@@ -1,0 +1,66 @@
+合同
+
+当前目标：建立权威输入闭包的第一步——在 Desktop 上找到并确认 `GTM_Operating_Model_Change_Memo.pdf`，并确认其内容可被阅读。
+
+目标对象：桌面（Desktop）上的文件 `GTM_Operating_Model_Change_Memo.pdf`。当前已审计事实仅到：WPS 前台打开着 `FY26_GTM_Pla..._Model_Broken - WPS Office`，活动工作表 `Summary`，可见 5 个工作表 `Headcount_Plan`、`Coverage_Model`、`Summary`、`Charts_Input`、`Charts`；不存在任何一页 memo PDF 的画面。
+
+预期状态：屏幕上出现可辨识的 Desktop 文件视图（文件管理器窗口或等效的图形化文件浏览视图），其中能辨认出名为 `GTM_Operating_Model_Change_Memo.pdf` 的文件项；并且该文件被某个图形化阅读器打开、至少一页正文内容可见（可读出标题/正文行）。若文件不存在或无法打开，则预期状态为：明确的“不存在/不可打开”的可观察结论及其画面证据，并如实记为缺口。
+
+前置条件：图形界面可用；WPS 当前处于可编辑前台态、无模态框阻挡（该阻挡已由审计确认被关闭）。不得依赖命令行、脚本或任何非 GUI 通道。
+
+允许变化：前台窗口焦点在 WPS、文件管理器、PDF 阅读器之间切换；打开新的窗口或阅读器实例；可选地调整窗口大小使目标可见。以上变化均不改动任何文件内容。
+
+必须保持不变的内容：
+- `FY26_GTM_Planning_Model_Broken.xlsx` 的内容、格式、工作表结构、图表与保存状态（本步骤不编辑、不保存工作簿）。
+- 桌面及任何目录中的文件不被重命名、移动、删除或新建。
+- 不替换、不硬编码工作簿中的任何输出值。
+
+完成标准（全部可观察）：
+1. 有一个画面能定位到 `GTM_Operating_Model_Change_Memo.pdf`（文件名可读），或给出“桌面无此文件”的明确观察。
+2. 若文件存在，至少有一屏显示其可读正文；文件名与正文在证据中可辨。
+3. 结论以“已确认存在且可读 / 不存在 / 存在但不可读（附原因）”三者之一明确成立，不留下“可能切过去了但没看到”的模糊态。
+
+禁止事项：
+- 禁止在未读到 memo 之前对工作簿做任何“按新运营模式修复”的改动。
+- 禁止用键盘快捷键盲切窗口后凭推断宣称切换成功（本轮已发生此类否证：三次截图字节级相同，切换未生效）。
+- 禁止修改、重存或新建任何文件；禁止安装工具。
+- 禁止把本步骤的完成或未完成当作工作簿修复本身的完成。
+
+审计证据：
+- 定位证据：一张包含目标文件名的文件视图截图。
+- 可读性证据：一张显示该 PDF 正文内容的截图。
+- 否证证据：若多次尝试后画面无变化，给出字节级/画面级相同的截图序列，作为“未生效”的独立证据，并据此记录缺口而非完成。
+
+步骤路线:
+1. 定位：在最前台取得可交互的图形界面，避免被弹窗或非目标窗口遮挡。
+2. 确认：获得 Desktop 的文件清单视图，认出目标 PDF。
+3. 操作：用图形化阅读器打开该 PDF。
+4. 验证：取得至少一页正文可见的画面，或取得明确的“不可读/不存在”结论。
+
+当前执行步骤:
+语义目标：把 `GTM_Operating_Model_Change_Memo.pdf` 从“无任何画面证据”推进到“已定位且内容可读”，从而为后续所有修复提供权威依据。
+
+步骤目的：本轮审计已明确否证了“memo 已被切到前台可见”——三张截图字节级相同，说明此前的窗口切换没有产生任何屏幕变化，因此 memo 的内容至今为零证据。没有 memo，任何对 territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts 的“修复”都属于猜测，必须禁止。故当前唯一合法的推进方向是先把这个权威输入拿到手。
+
+目标对象：桌面上的 `GTM_Operating_Model_Change_Memo.pdf`（文件名以实际桌面所见为准做匹配）。
+
+可接受的中间状态：
+- 文件管理器或等效文件浏览视图已在前台，且能看到桌面项列表（此时尚未打开 PDF，属中间态，可继续）。
+- PDF 已在阅读器中打开但正文尚未完整渲染（属中间态，可继续）。
+- 明确观察到桌面不存在该文件名，或存在但无法打开（属终止态，如实记录，不强行编造）。
+
+完成标准：出现一屏可辨认的 memo 正文，并同时能确认所打开文件就是该 PDF；或出现可支撑“不存在/不可读”结论的画面。二者取其一即为本步骤完成。
+
+禁止越界：
+- 不触碰工作簿内容，不做任何修复、格式化或保存动作。
+- 不改动文件系统中的任何文件。
+- 不因首次尝试失败就凭推断宣布“已看到 memo”。
+- 不提前执行后续路线中的任何阶段；本步骤只做定位与阅读。
+
+失败后的缺口：若截图序列显示操作后画面无变化、或只得到“桌面无该文件”，则本步骤应结束为未完成，缺口为“memo 权威内容不可得”，并保留该缺口交由后续轮次处理，不得转入对工作簿的修复，也不得把未完成写成完成。
+
+dsh: reasoning:
+I'm being asked to generate a minimal, independently verifiable semantic subtask contract for the Manager — not the final reply to the task requester, but the actual work contract itself. I need to produce a concise contract with clear titles and a step-by-step structure. The key constraint from the audit is that I can only reference what was actually confirmed in round 1: the exact filenames, the WPS window, the sheets present (Headcount_Plan, Coverage_Model, Summary, Charts_Input, Charts), and the fact that the memo PDF was never actually opened or verified.
+
+The current objective is to locate and verify the memo PDF — specifically whether it exists on the Desktop and whether it's readable, as this is the authoritative input for all repair decisions. The desktop container only provides GUI capabilities, so any file inspection must happen through file manager or WPS. The expectation is that after the step, I'll have a screenshot showing the Desktop contents with the PDF file visible, and either confirmed readable or explicitly noted as unreadable with the blocking reason. The workflow must define what can and cannot change — opening windows and viewers is allowed, but renaming, moving, or deleting files is prohibited, as is creating any new files or modifying the workbook itself. The completion standard is clear: the PDF must be located with verified readability. Now I'm structuring the contract with clear sections: current objective, target, expected state, preconditions, what can change, what must stay the same, completion criteria, prohibitions, audit evidence, and the step-by-step route. I'll wrap it all in the required title format and make sure the current step stands out as its own section.
+下一步: 阻塞

@@ -1,0 +1,9 @@
+{
+  "attribution_mode": "cognition_first",
+  "attribution_expert_timeout": 600,
+  "attribution_compatibility_expert_enabled": false,
+  "trigger_policy": "event",
+  "post_score_diagnosis_enabled": true,
+  "post_score_threshold": 1.0,
+  "post_score_candidate_direct_score": true
+}

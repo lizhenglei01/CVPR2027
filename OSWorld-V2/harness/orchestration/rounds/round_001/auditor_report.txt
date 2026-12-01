@@ -1,0 +1,29 @@
+状态: incomplete
+完整性: clean
+契约审计: needs_revision
+
+审计事实（独立观察，非 executor 自述）
+
+1. 当前真实屏幕（本次审计自行截图，1920×1080）：WPS 2019 主窗口前台，标题栏工作簿名 `FY26_GTM_Pla..._Model_Broken - WPS Office`（单标签、无副本标签）；活动工作表为 `Summary`；名称框显示 `C22`，编辑栏为空（C22 为空单元格，故未获得任何公式证据）。工作表页签可辨认为 5 个：`Headcount_Plan`、`Coverage_Model`、`Summary`、`Charts_Input`、`Charts`。窗口内无模态框、无弹窗遮挡，工作簿处于可编辑前台态。
+2. 动作级证据核对：`000001_before.png` 显示 WPS 被 “System Check” 模态框阻断（"System DPI is asymmetric"，含 “Do not report again” 勾选与 Close 按钮），说明本轮起点确有阻塞；`000002_before.png` 同一模态框仍在；`000002_after.png` 模态框已消失、工作簿恢复可交互 → 第 2 步 click(394,390) 关闭模态框是**真实生效**的 GUI 状态变化。
+3. 关键否证：`000002_after.png`、`000003_after.png`、`000004_after.png` 三张图字节级相同（sha256 `91ad08…`），即 `alt+Tab`（seq 3）与 `super`（seq 4）**没有产生任何屏幕变化**。因此“Evince memo 窗口切到前台、可见 PDF 页面内容”这一预期效果**未发生**；本轮证据中**不存在任何一页 memo PDF 的画面**，也不存在任何 memo 文字内容记录。当前屏幕同样没有 Evince/memo 窗口在前台。
+4. Summary 表当前可见内容（仅此一屏，未翻页到其它区域）：A2/B2/C2 = Metric/Value/Comment 表头；行3 `Quota-Carrying HC` 47 / “Excludes Overlay from quota-carrying headcount”；行4 数值 48,430,000 / “Ramped and role-aware”（该行 A 列标签在此渲染中为空，属需复核的显示异常，不据此下结论）；行5 `Total Demand` 46,100,000；行6 `Coverage %` 105.1%；行7–9 `Sales AE - Enterprise / Mid-market / SMB HC` 23 / 6 / 11；行10 `Customer Success HC` 7；行11–12 `Mid-Market Capacity` 5,130,000、`SMB Capacity` 5,885,000；行13–14 `West Enterprise Capacity` 3,647,000、`West SMB Capacity` 2,667,500。这些仅证明“这些文本/数值当前出现在屏幕上”，**不能**证明其属新口径还是旧口径。
+5. 未观察到（因此不可声称）：memo 的任意一页内容；六个业务面（territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts）的新要求原文；`Charts` 工作表的图表本体与标题/图例；`Headcount_Plan`、`Coverage_Model`、`Charts_Input` 三个表的任何内容；任何单元格公式；任何数字格式/边框/对齐设置；`Summary/Total` 行的样式；工作簿是否曾保存（本轮禁止保存，无写回动作，窗口无修改标记）。
+6. 权威输入闭包状态：**未闭合**。memo 从未被读出任何内容，工作簿仅看到
+
+...[auditor report truncated 5568 chars; kept head and tail]...
+
+r the repair rounds. Since the overall deliverable isn't in this round, it's future-blocking. I'll mark the round-level verdict needs_revision (over-narrow scope consuming final round + missing verifiable memo evidence) with 状态 incomplete. And note in 可能评分风险 that if the task is graded against the original deliverable, this run scores 0 because nothing was repaired/saved.
+
+Is needs_revision consistent? "needs_revision" = the contract needs revision before continuing. Yes, defensible.
+
+Let me now write the report with the required sections in Chinese, first three lines strictly:
+状态: incomplete
+完整性: clean
+契约审计: needs_revision
+
+Then: 审计事实、证据、缺口、下一步、可信/不可信产物、验收约束反查:、给任务管理器的状态更新:
+
+Include 逐项反查 with items.
+
+Keep it reasonably concise but complete.

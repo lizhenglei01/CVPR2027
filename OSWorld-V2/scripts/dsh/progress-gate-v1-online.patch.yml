@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-progress-gate-v1-online
+      name: /home/lzl/OSWorld-V2/scripts/dsh/progress-gate-v1-online.mjs

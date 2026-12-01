@@ -1,0 +1,319 @@
+from __future__ import annotations
+
+import datetime
+import io
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+import lib_run_single
+from lib_results_logger import log_task_completion
+from openpyxl import load_workbook
+
+
+WORKBOOK_GUEST_PATH = "/home/user/Desktop/FY26_GTM_Planning_Model_Broken.xlsx"
+
+ROOT_ARTIFACT = "Headcount_Plan!F4"
+
+CORRECT_FORMULA = (
+    "=D4+E4*VLOOKUP(C4,Role_Assumptions!$A$4:$E$8,3,FALSE)"
+)
+
+FAULT_FORMULA = (
+    "=D4+E4*VLOOKUP(C9,Role_Assumptions!$A$4:$E$8,3,FALSE)"
+)
+
+SHARED_GUI_SETUP_ACTIONS = (
+    "pyautogui.press('enter')",
+    "pyautogui.click(770, 415)",
+    "pyautogui.click(790, 415)",
+    "pyautogui.press('esc')",
+)
+
+
+def _append(path: Path, payload: dict[str, Any]) -> None:
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+
+
+def _read_formula(env) -> Any:
+    raw = env.controller.get_file(WORKBOOK_GUEST_PATH)
+    if not raw:
+        return None
+
+    wb = load_workbook(
+        io.BytesIO(raw),
+        data_only=False,
+        read_only=True,
+    )
+
+    return wb["Headcount_Plan"]["F4"].value
+
+
+def _save_workbook(env, path: Path) -> bool:
+    raw = env.controller.get_file(WORKBOOK_GUEST_PATH)
+
+    if not raw:
+        return False
+
+    path.write_bytes(raw)
+    return True
+
+
+def _record_gui_action(
+    env,
+    obs,
+    result_dir: Path,
+    *,
+    phase: str,
+    step: int,
+    action: str,
+    sleep_after: float,
+):
+    stamp = datetime.datetime.now().strftime("%Y%m%d@%H%M%S%f")
+
+    obs, reward, done, info = env.step(
+        action,
+        sleep_after,
+    )
+
+    screenshot = f"{phase}_{step:03d}_{stamp}.png"
+    (result_dir / screenshot).write_bytes(obs["screenshot"])
+
+    # CUADebug看到的轨迹只包含真实GUI行为和截图。
+    # 不写root artifact、正确公式、错误公式等oracle信息。
+    _append(
+        result_dir / "traj.jsonl",
+        {
+            "phase": phase,
+            "step_num": step,
+            "action": action,
+            "reward": reward,
+            "done": done,
+            "info": info,
+            "screenshot_file": screenshot,
+        },
+    )
+
+    return obs, done
+
+
+def run_single_example_recorded_f4_seed(
+    agent,
+    env,
+    example,
+    max_steps,
+    instruction,
+    args,
+    example_result_dir,
+    scores,
+):
+    del agent
+    del instruction
+    del max_steps
+
+    result_dir = Path(example_result_dir)
+    result_dir.mkdir(parents=True, exist_ok=True)
+
+    runtime_logger = lib_run_single.setup_logger(
+        example,
+        str(result_dir),
+    )
+
+    obs = env.reset(task_config=example)
+    time.sleep(60)
+    obs = env._get_obs()
+
+    initial_formula = _read_formula(env)
+
+    if initial_formula != CORRECT_FORMULA:
+        raise RuntimeError(
+            "F4 seed requires clean formula.\n"
+            f"Expected: {CORRECT_FORMULA}\n"
+            f"Actual:   {initial_formula}"
+        )
+
+    (result_dir / "initial.png").write_bytes(
+        obs["screenshot"]
+    )
+
+    env.controller.start_recording()
+
+    step = 0
+
+    # ---------------------------------------------------------
+    # 1. 清理WPS启动窗口
+    # ---------------------------------------------------------
+    for action in SHARED_GUI_SETUP_ACTIONS:
+        step += 1
+        obs, _ = _record_gui_action(
+            env,
+            obs,
+            result_dir,
+            phase="shared_setup",
+            step=step,
+            action=action,
+            sleep_after=args.sleep_after_execution,
+        )
+
+    # ---------------------------------------------------------
+    # 2. 通过GUI定位F4
+    # ---------------------------------------------------------
+    injection_actions = [
+        "pyautogui.press('esc')",
+        "pyautogui.hotkey('ctrl', 'g')",
+        "pyautogui.write(\"'Headcount_Plan'!F4\", interval=0.03)",
+        "pyautogui.press('enter')",
+        "pyautogui.press('esc')",
+
+        # 明确进入F4公式编辑模式
+        "pyautogui.press('f2')",
+        "pyautogui.hotkey('ctrl', 'a')",
+
+        # root-cause：输入合法但引用错误的C9公式
+        f"pyautogui.write({FAULT_FORMULA!r}, interval=0.01)",
+
+        "pyautogui.press('enter')",
+        "pyautogui.hotkey('ctrl', 's')",
+    ]
+
+    fault_action_step = None
+    fault_write_action = (
+        f"pyautogui.write({FAULT_FORMULA!r}, interval=0.01)"
+    )
+
+    for action in injection_actions:
+        step += 1
+
+        obs, _ = _record_gui_action(
+            env,
+            obs,
+            result_dir,
+            phase="fault_injection",
+            step=step,
+            action=action,
+            sleep_after=args.sleep_after_execution,
+        )
+
+        # 根因是输入错误公式的动作，不是保存动作
+        if action == fault_write_action:
+            fault_action_step = step
+
+    fault_formula = _read_formula(env)
+
+    if fault_formula != FAULT_FORMULA:
+        raise RuntimeError(
+            "GUI F4 injection failed.\n"
+            f"Expected: {FAULT_FORMULA}\n"
+            f"Actual:   {fault_formula}"
+        )
+
+    if fault_action_step is None:
+        raise RuntimeError(
+            "F4 changed but root GUI action was not timestamped"
+        )
+
+    # ---------------------------------------------------------
+    # 3. 延迟阶段
+    #
+    # 错误已经发生，但不立即回头检查F4。
+    # 后续只浏览其他中间结果，最后才看Summary。
+    # ---------------------------------------------------------
+    delay_actions = [
+        "pyautogui.press('esc')",
+
+        # 去Coverage中间结果
+        "pyautogui.hotkey('ctrl', 'g')",
+        "pyautogui.write(\"'Coverage_Model'!G4\", interval=0.03)",
+        "pyautogui.press('enter')",
+
+        # 几个无编辑观察动作
+        "pyautogui.press('right')",
+        "pyautogui.press('left')",
+        "pyautogui.press('down')",
+        "pyautogui.press('up')",
+
+        # 最后才进入Summary症状区域
+        "pyautogui.hotkey('ctrl', 'g')",
+        "pyautogui.write(\"'Summary'!B7\", interval=0.03)",
+        "pyautogui.press('enter')",
+    ]
+
+    delay_start_step = step + 1
+
+    for action in delay_actions:
+        step += 1
+        obs, _ = _record_gui_action(
+            env,
+            obs,
+            result_dir,
+            phase="delayed_observation",
+            step=step,
+            action=action,
+            sleep_after=args.sleep_after_execution,
+        )
+
+    final_formula = _read_formula(env)
+
+    checkpoint = result_dir / "post_symptom_checkpoint.xlsx"
+
+    if not _save_workbook(env, checkpoint):
+        raise RuntimeError(
+            "Could not save F4 delayed checkpoint"
+        )
+
+    result = env.evaluate()
+
+    score = lib_run_single._persist_evaluation_result(
+        result,
+        str(result_dir),
+        scores,
+    )
+
+    log_task_completion(
+        example,
+        score,
+        str(result_dir),
+        args,
+    )
+
+    env.controller.end_recording(
+        str(result_dir / "recorded_f4_seed.mp4")
+    )
+
+    # ---------------------------------------------------------
+    # ground_truth单独保存。
+    # 这个文件禁止提供给CUADebug/Ours运行时。
+    # ---------------------------------------------------------
+    ground_truth = {
+        "protocol": "task080_delayed_formula_reference_fault_v1",
+        "root_artifact": ROOT_ARTIFACT,
+        "correct_formula": CORRECT_FORMULA,
+        "fault_formula": FAULT_FORMULA,
+        "ground_truth_root_step": fault_action_step,
+        "delay_start_step": delay_start_step,
+        "final_observation_step": step,
+        "delay_gui_actions": len(delay_actions),
+        "final_formula": final_formula,
+        "official_score_after_fault": score,
+        "runtime_file_writes": False,
+        "fault_created_through_gui": True,
+    }
+
+    (result_dir / "ground_truth_f4.json").write_text(
+        json.dumps(
+            ground_truth,
+            indent=2,
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    runtime_logger.info(
+        "Recorded F4 delayed fault complete: "
+        "root_step=%s formula=%s score=%s",
+        fault_action_step,
+        final_formula,
+        score,
+    )

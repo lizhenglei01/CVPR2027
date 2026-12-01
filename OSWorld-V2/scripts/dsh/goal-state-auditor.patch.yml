@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-goal-state-auditor
+      name: /home/lzl/OSWorld-V2/scripts/dsh/goal-state-auditor.mjs

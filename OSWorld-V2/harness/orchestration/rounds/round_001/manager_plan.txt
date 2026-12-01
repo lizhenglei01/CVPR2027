@@ -1,0 +1,140 @@
+当前任务状态:
+- 已完成: 无。本轮为任务管理第 1 轮，尚无任何 auditor 报告，因此没有任何可引用的已审计事实。
+- 未完成:
+  - 桌面是否存在 `GTM_Operating_Model_Change_Memo.pdf` 与 `FY26_GTM_Planning_Model_Broken.xlsx`（待审计，round_001 待生成）。
+  - 工作簿是否能在 WPS 表格中正常打开、其工作表清单/表结构与图表基线（待审计）。
+  - memo 中“新运营模式”的权威要求（territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts 的新口径）（待审计）。
+  - 工作簿中“旧/新 GTM 逻辑混用”的具体位置与缺口清单（待审计）。
+  - 全部实际修复动作、格式修复、图表修复与原地保存均未开始（待审计）。
+- 阻塞/风险:
+  - 权威输入闭包未建立：未读到 memo 前，任何“修复”都是猜测，属于被禁止的捷径。
+  - 本轮只剩 1 轮预算，且原始任务包含多组彼此独立的修复面；在缺少 auditor 基线的情况下，本轮不可能诚实地完成全部修复。
+  - 运行环境仅提供图形界面能力，无法用命令行做批量诊断或校验，因此基线必须靠 GUI 观察获得。
+  - 无 auditor 证据时，不得把 executor 自述、动作数量或截图变化当作完成证据。
+- 不可信/不可复用: 目前不存在任何 auditor 确认过的中间状态；executor 未审计的观察一律不作为事实。
+
+任务契约:
+- 目标解释校准: 用户要的是“就地修复既有工作簿”，不是重建、不是替换关键输出为硬编码值；修复基准是 memo 描述的新 GTM 运营模式，兼容“previous format”的既有格式约定。
+- 目标对象: 桌面上的 `FY26_GTM_Planning_Model_Broken.xlsx`（最终仍以同一文件名原地保存）；权威解读素材为桌面上的 `GTM_Operating_Model_Change_Memo.pdf`。
+- 目标应用: WPS 表格（Spreadsheets）；工作簿必须由真实应用流程打开、编辑并保存。
+- 已验证环境事实: 无（本轮全部环境事实标为待验证，待 auditor 确认）。
+- 待验证假设: 两份素材位于桌面且可读；工作簿含 territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs 与图表；其中部分已被改成新逻辑、部分仍为旧逻辑。
+- 最终成功状态: 工作簿中各业务面（territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts）口径一致地反映 memo 的新运营模式，同时保留既有格式约定与整体结构，并已由 WPS 表格原地保存为同名文件。
+- 权威输入闭包: 只认这两份桌面素材本身；不得自造新运营模式数值、默认值或替代素材。
+- 状态载体: 被 WPS 表格真实保存的工作簿文件本身（应用保存态），而非说明文字、截图或临时文件。
+- 状态产生流程: 通过 WPS 表格的正常打开—编辑—保存流程产生；不得用脚本或外部补丁伪造只有应用流程才应产生的状态。
+- 提交/持久化边界: 不得停在“已打开/已选中/已改单元格但未保存”；必须确认应用已写回同名文件。
+- 候选污染边界: 必须确认最终被团队消费的是这份同名工作簿；若出现副本、错误导出或其它路径的相似产物，需确认其不被消费。
+- 验收约束（逐条）:
+  1. 依据“Open … in WPS Spreadsheets / Edit and save … in place as 同名文件”：最终载体必须是同名工作簿的应用保存态；验证方式为在 WPS 中确认文件路径与名称且已保存；阻断条件为文件名改变、另存为新文件或仅停留未保存态。
+  2. 依据“use that memo to repair … consistent with the previous format”：修复口径必须逐条对齐 memo；验证方式为把 memo 要求与工作簿各业务面一一对照；阻断条件为未读 memo 即修改，或引入 memo 之外的规则。
+  3. 依据“territory rollups, role assumptions, quota-carrying headcount, coverage logic, summary outputs, and charts all reflect the new operating model”：六个业务面必须全部一致；验证方式为逐面核对；阻断条件为任一面仍残留旧逻辑或与新逻辑矛盾。
+  4. 依据“do not rebuild it from scratch … preserve the overall workbook structure”：工作表组织、既有结构、表间关系必须保留；验证方式为结构对照；阻断条件为整表重建或结构性删除。
+  5. 依据“do not replace key outputs with hard-coded values”：关键输出必须保持为公式/派生结果；验证方式为检查输出单元格是否由计算得出；阻断条件为把汇总或关键输出写成常数。
+  6. 依据“use role-appropriate currency, percentage, and headcount number formats”：数字格式须按角色语义匹配；验证方式为检查相应区域的数字格式；阻断条件为格式语义错配。
+  7. 依据“keep table borders and alignment consistent; retain clear title and header emphasis; make Summary/Total rows visually distinct; keep chart titles and legends readable”：视觉约定必须保持；验证方式为逐项目视核验；阻断条件为边框/对齐破坏、标题表头强调丢失、汇总行不再区分、图表标题或图例不可读。
+- 可接受证据: 来自真实屏幕的、可复现的观察，加 auditor 对工作簿保存态、六面口径、格式与图表的独立核验。
+- 不可接受捷径: 未读 memo 直接改；自造数值补位；重建工作簿；硬编码关键输出；只留草稿或预览；用文字说明或截图替代真实保存态。
+
+依赖判断:
+- 目标状态（本轮）: 两份权威素材的基线被真实观察到——工作簿已在 WPS 表格中打开且处于可编辑前台态，memo 的新运营模式要求与其既有格式约定被逐条捕获。
+- 状态创建者: GUI（宿主固定为图形界面能力）。
+- 已满足前置: 无。无 auditor 报告，任何前置都未被确认。
+- 未满足前置: 桌面素材可读性未确认；memo 内容未捕获；工作簿结构、六业务面现状与旧/新混用位置未观察；工作簿保存态未建立。
+- 本轮路由理由: 权威输入闭包是原题硬约束（“use that memo”“consistent with the previous format”）。未捕获 memo 就修改工作簿必然变成猜测，属于明确的不可接受捷径。因此本轮唯一可诚实独立验收、且不做赌注的状态变化，是把两份素材变成可核对基线；不涉及任何最终对象的内容改动。
+
+下一步: GUI任务
+
+任务:
+在 WPS 表格中打开 `FY26_GTM_Planning_Model_Broken.xlsx`，并用可读方式打开并读取桌面 `GTM_Operating_Model_Change_Memo.pdf`，建立“权威输入＋现状”双基线，只观察、不改内容、不保存。
+
+- 当前目标: 建立两份权威素材的可核对基线，闭合权威输入，为后续按 memo 修复工作簿提供事实依据。
+- 目标对象: 桌面 `FY26_GTM_Planning_Model_Broken.xlsx`（仅打开与观察）与桌面 `GTM_Operating_Model_Change_Memo.pdf`（仅阅读与记录）。
+- 预期状态: 工作簿在 WPS 表格中处于打开且可编辑的前台态；memo 内容可读并被梳理；二者的事实被清晰记录。
+- 前置条件: 两份素材确实存在于桌面且可被打开（本轮验证这一点）。
+- 允许变化: 打开文件、切换工作表/页签、滚动、缩放、选择单元格以查看其内容与格式、对 PDF 翻页与缩放；不修改任何单元格内容、公式、格式或图表。
+- 必须保持不变的内容: 工作簿全部单元格值、公式、数字格式、边框与对齐、标题与表头强调、Summary/Total 行样式、图表；不得执行保存（包括“保存”与“另存为”）。
+- 完成标准: 能报告①工作簿已在 WPS 表格中打开且可见的完整工作表清单；②memo 中关于新运营模式对 territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts 的逐条要求，以及其声明的既有格式约定；③工作簿中这六个面各自现状与旧/新逻辑混用的可指认位置。
+- 禁止事项: 不得编辑或保存工作簿；不得重建结构；不得凭印象补全 memo 未写明的要求；不得声称已完成任何修复。
+- 审计证据: 打开状态下的屏幕观察（工作表清单、相关区域、图表页）、memo 逐页内容、以及对六业务面现状的指认；须能被 auditor 独立复核，且明确区分“已观察”与“未观察到”。
+
+步骤路线:
+1. 定位阶段: 在桌面确认两份素材存在且名称与任务一致。
+2. 确认阶段（本轮）: 在 WPS 表格中打开工作簿，读取 memo，建立权威输入＋现状双基线。
+3. 操作阶段（后续轮次）: 按 memo 逐面修复 territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs。
+4. 验证阶段（后续轮次）: 核验六面口径一致性、格式约定、Summary/Total 区分度与图表可读性。
+5. 持久化阶段（后续轮次）: 在 WPS 表格中原地保存为同名文件并确认真实写回。
+
+当前执行步骤:
+定位阶段与确认阶段的合并目标——把两份权威素材变成可核对基线。具体为：在桌面定位名称完全一致的两份素材，将工作簿在 WPS 表格中打开并置于前台，逐表浏览以确认工作表清单、六个业务面的现状区域与可见图表；同时打开 memo PDF 并逐页读取，记录新运营模式对六个业务面的要求及其声明的既有格式约定。
+- 步骤目的: 闭合权威输入，防止在 memo 未读取的情况下对最终对象做任何猜测性修改。
+- 可接受的中间状态: 工作簿刚打开尚未浏览完；已看到部分工作表；memo 只读了前几页；此时继续观察即可，不得转向编辑。
+- 完成标准: 工作表清单、六业务面现状位置、图表存在情况，与 memo 六面要求及格式约定，均已被清晰记录且可被 auditor 复核。
+- 禁止越界: 不修改任何内容、不触碰保存；不因“看起来某个数不对”而顺手改动；memo 未读全前不下任何修复结论；本步骤期间不新增或另存文件。
+- 失败后的缺口: 若素材缺失、无法打开或 memo 不可读，则权威输入闭包仍不成立，不得进入任何修改步骤，须保留缺口并回到任务管理器按“请示用户/阻塞”处理；若工作簿能打开但内容面与预期不符，按实际观察记录，不推测补全。
+
+dsh: reasoning:
+The user wants a minimal, independently verifiable semantic subtask contract. This is round 1 with only 1 round remaining. But the task is huge: repair a workbook. With one round left, I shouldn't route a pure prerequisite task that defers core requirements. But contract rules say the first round should prioritize exploration/reading if target state/authoritative input is unclear.
+
+Actually here the target state is clear: repair FY26_GTM_Planning_Model_Broken.xlsx using the memo. But we have no audited state at all. The core work requires reading the memo first — that's the authoritative input closure. Given one round, the most complete thing possible... Hmm. But actually the instruction says "Manager 当前只需要生成一个最小、可独立验收的语义子任务合同" — generate a minimal independently verifiable subtask contract. And GUI-only routing is fixed by host.
+
+Given one round total and no auditor evidence, the honest approach: the first step must be to open the workbook in WPS Spreadsheets AND inspect both the memo and the workbook to establish ground truth. Actually the most valuable single step: open the memo PDF and the workbook, capture authoritative content. But is that "a pure prerequisite that defers core requirements"? With only 1 round, the rule says route the most complete subtask completable now. However we literally cannot repair without knowing the memo's new operating model content. Without it, any repair is guessing → violates 权威输入闭包.
+
+Hmm, but actually a defensible "most complete" step: open the workbook in WPS Spreadsheets and inspect its structure to identify old/new mixed logic — that's genuinely required and independently verifiable. But we can combine: open the memo to extract the new operating model — that's the authoritative input. Which is more critical prerequisite? The memo defines the target; the workbook defines what to change. Both needed. Given one GUI step, opening WPS Spreadsheets and the workbook is the entry point (original task says open it in WPS Spreadsheets).
+
+I think route GUI: open FY26_GTM_Planning_Model_Broken.xlsx in WPS Spreadsheets and confirm the workbook renders with its sheets, and also read the memo PDF to establish the authoritative new operating model. Hmm, but that's two main state changes? Opening a file + reading a PDF. Actually the target object is the workbook; the memo is authoritative input. Maybe scope the step to: locate the Desktop materials and open the workbook in WPS Spreadsheets, confirming sheet inventory and the mixed old/new logic baseline. That's one state change (workbook open + observed baseline).
+
+Actually — the instructions say the manager should not bundle multiple main state changes. But reading the memo is a read-only observation; could be part of "confirm/verify" of the current step. I think a reasonable minimal contract: open the workbook in WPS Spreadsheets (the stated entry) and, reading the memo PDF, extract the new operating model requirements — establishing the authoritative input closure and the observed baseline. Hmm, that's arguably one "confirm/reconnaissance" state.
+
+Given the host fixed GUI-only routing, and the manager must produce the contract with 步骤路线 and 当前执行步骤.
+
+I'll keep it focused: 当前目标 = open the workbook in WPS Spreadsheets and establish the audited baseline of both authoritative inputs (workbook sheet inventory + memo's new operating model requirements). Risk: too broad. But given 1 round left, deferring the memo read means never getting the target definition. And that read is cheap GUI (open PDF).
+
+Hmm, but "不要把多个主状态变化塞进一轮" — the primary state change here is "workbook opened in WPS + baseline observed". The memo read is observation supporting authoritative input closure. I'll present it as: primary = open workbook in WPS and confirm visible structure; the memo is read to close the authoritative input. Actually I could make the step: "定位桌面两份权威素材并建立基线" — locate both files on the Desktop, open the workbook in WPS Spreadsheets, and read the memo to capture the new operating model. Single semantic goal: establish the verified baseline + authoritative input closure. That's one state: "baseline established".
+
+Hmm, but the "完成标准" for that includes both. I'll go with it but clearly mark the primary deliverable state.
+
+Let me write:
+
+当前任务状态: 分四类. 已完成: 无（尚无 auditor 报告）; 未完成: 桌面两份素材是否存在待验证、memo 新运营模式内容待捕获、工作簿 sheet/表结构基线待观察、旧/新 GTM 逻辑混用位置待审计确认、所有修复项未开始; 阻塞/风险: 无 auditor 证据，不能用 executor 自述当完成证据；仅 GUI 能力，无 CLI；轮次仅剩本轮，不可能在本轮完成全部修复，需按每轮一个子目标推进; 不可信/不可复用: 无。
+
+任务契约: keep concise but covering key fields.
+
+For the contract, include: 目标解释校准, 已验证环境事实(待验证), 最终成功状态, 验收约束 (list), 状态载体, 权威输入闭包, 状态产生流程, 提交/持久化边界, 候选污染, 可接受证据, 不可接受捷径. But instructions say "合同请简洁包含：当前目标、目标对象、预期状态、前置条件、允许变化、必须保持不变的内容、完成标准、禁止事项、审计证据" — that's the per-round minimal subtask contract. And the outer protocol requires 任务契约 section. I'll merge: 任务契约 section holds the stable contract (concise), and then 依赖判断 and the GUI task with 步骤路线/当前执行步骤 containing the minimal contract fields.
+
+Hmm, the user says "Manager 当前只需要生成一个最小、可独立验收的语义子任务合同" — so the whole output should be lean. But the system prompt demands 当前任务状态/任务契约/依赖判断 + route. I'll do both: keep 任务契约 as the stable anchor (derived from original task), and put the minimal subtask contract details into the GUI task block (当前目标/目标对象/预期状态/前置条件/允许变化/必须保持不变/完成标准/禁止事项/审计证据 + 步骤路线 + 当前执行步骤).
+
+No JSON. Chinese natural language.
+
+Let me be careful: don't write hardcoded coordinates. Don't invent cell references or sheet names — that would be fabricating. The workbook is "FY26_GTM_Planning_Model_Broken.xlsx"; the task mentions territory rollups, role assumptions, quota-carrying headcount, coverage logic, summary outputs, charts. Those are from the original task so fine to reference generically.
+
+Also: since only 1 round and no auditor evidence, should I instead ask the user? No — we have the files assumed on Desktop (task says they are there). No missing user input yet. So route GUI.
+
+Write output.
+
+For 依赖判断: 目标状态 = 已审计的基线：工作簿在 WPS 中打开且结构与旧/新逻辑混用位置被观察，memo 新运营模式要求被捕获。状态创建者: GUI(capability only). 已满足前置: 无。未满足前置: memo 内容、工作簿结构基线、auditor 确认. 本轮路由理由: 权威输入闭包未建立，任何修改都是猜测；本轮唯一可行的、可独立验收的状态变化是建立双权威素材基线。
+
+Let me write it well.
+
+Current execution step: "在 WPS 表格中打开 FY26_GTM_Planning_Model_Broken.xlsx，并读取 GTM_Operating_Model_Change_Memo.pdf，建立两份权威素材的可核对基线" — hmm two objects. Maybe split: 当前执行步骤 = 打开工作簿并确认其在 WPS 中处于可编辑的打开状态（定位 + 确认阶段）。
+
+But then memo never read, and we're out of rounds... Actually rounds: "配置的轮次上限: 1, 包含本轮在内的剩余轮次: 1". So this is the last round. That means after this GUI task, doing only "open the file" would leave everything undone → but the rule says when only one round remains, don't spend it on a pure prerequisite; route the most complete subtask completable now, or ask/block.
+
+Given that, can any repair be honestly completed in one GUI round without knowing the memo? No. So options: (a) route a subtask that IS the most complete honest progress (baseline + memo extraction) — that's reconnaissance, pure prerequisite; (b) 请示用户. Hmm. Is there missing user input? The task provides both files on Desktop (assumed). No user decision needed. So blocking/asking is not honest either.
+
+I think the right reading: the harness gives a GUI-only host and one round; the manager's job is to produce the minimal, independently verifiable semantic subtask contract. Reconnaissance that captures the authoritative input IS the most complete verifiable subtask available, since repair without memo content is fabrication (violates 权威输入闭包). I'll route that, and explicitly note the residual gap and that full repair cannot be honestly completed within the remaining budget — flag it in 阻塞/风险 and 边界.
+
+To maximize value, I'll make the current step cover opening the workbook in WPS AND capturing the memo's new operating model requirements + workbook baseline. That's the tightest closure-of-inputs step. It is one semantic goal: "建立权威输入与现状基线". Acceptable.
+
+Hmm — but "每轮只把一个主状态变化交给 GUI 或 CLI executor". The main state change: 工作簿在 WPS 中被打开并处于前台可编辑状态 + 已记录的基线观察. Fine — the observation is the evidence of that state.
+
+Write it. Include 步骤路线 with ordered stages:
+1. 定位阶段: 在桌面找到两份素材。
+2. 确认阶段（当前执行步骤）: 在 WPS 表格中打开工作簿；读取 memo。
+3. 操作阶段: 逐项修复（后续轮次）
+4. 验证阶段: 格式/图表/输出核验
+5. 持久化阶段: 原地保存为同名文件
+
+Current execution step = 步骤 1+2 combined as "定位与基线". I'll set 当前执行步骤 = 定位+确认: 打开工作簿并读取 memo 建立基线, and mark steps 3–5 as 后续（不在本轮执行）.
+
+Now write final output.

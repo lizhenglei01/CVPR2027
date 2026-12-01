@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-action-verification-v2
+      name: /home/lzl/OSWorld-V2/scripts/dsh/action-verification-v2.mjs

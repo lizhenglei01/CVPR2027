@@ -1,0 +1,19 @@
+{
+  "attribution_mode": "parallel_experts",
+  "skill_execution_efficiency_enabled": true,
+  "attribution_expert_timeout": 600,
+  "trigger_policy": "event",
+  "progress_parse_reports": false,
+  "goal_failed_attempts": 2,
+  "diagnosis_cooldown_iters": 20,
+  "max_evolutions": 3,
+  "field_evidence_check_enabled": false,
+  "evidence_aware_verifier": true,
+  "seed_roots": [],
+  "seed_library_enabled": false,
+  "memory_library_roots": [],
+  "post_score_diagnosis_enabled": true,
+  "post_score_threshold": 1.0,
+  "promote_enabled": false,
+  "post_score_candidate_direct_score": true
+}

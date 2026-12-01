@@ -1,0 +1,8 @@
+{
+  "selection": "Fixed historical failures T056/T058 and successful negative control T044; labels are not supplied to diagnostics",
+  "cases": [
+    {"name": "T056", "run": "results/task_056/seed0_task_056_relay_roundonly_20261010_1818", "cutoff": 37},
+    {"name": "T058", "run": "results/task_058/seed0_mam_v1_task058_20261011_mam_task_058", "cutoff": 95},
+    {"name": "T044", "run": "results/task_044/seed0_mam_v1_fixed3_20261011_heartbeatfix_mam_task_044", "cutoff": 26}
+  ]
+}

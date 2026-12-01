@@ -1,0 +1,24 @@
+{
+  "status": "DRAFT_NOT_EXECUTABLE",
+  "model": null,
+  "model_revision": null,
+  "provider": null,
+  "temperature": null,
+  "repeat_seeds": [0, 1, 2],
+  "arms": ["cuadebug_style", "free_inspection", "decision_sensitive"],
+  "budget": {
+    "model_calls": null,
+    "inference_tokens": null,
+    "gui_actions": null
+  },
+  "budget_scope": "all diagnosis, inspection, planning, execution and verification model/tool activity",
+  "shared_actor": true,
+  "shared_observation_tools": true,
+  "restore_before_every_arm_and_repeat": true,
+  "require_state_fingerprint_match": true,
+  "require_pre_repair_baseline_recheck": true,
+  "return_host_evaluator_details_to_agent": false,
+  "choose_best_repeated_score": false,
+  "carry_baseline_for_unrun_trials": false,
+  "source_note": "CUADebug-style is an adaptation unless the original implementation and its visual tool interface have been reproduced and pinned."
+}

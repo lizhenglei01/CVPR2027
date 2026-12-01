@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-source-capture-completeness
+      name: /home/lzl/OSWorld-V2/scripts/dsh/source-capture-completeness.mjs

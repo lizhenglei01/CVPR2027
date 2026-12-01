@@ -1,0 +1,10 @@
+{
+  "selection": "One completed low-score trace selected for manual and CUADebug review; score is not supplied to diagnostics",
+  "cases": [
+    {
+      "name": "T020",
+      "run": "results/task_020/seed0_rsi_scope82_relay_20261011_restart_task_020",
+      "cutoff": 24
+    }
+  ]
+}

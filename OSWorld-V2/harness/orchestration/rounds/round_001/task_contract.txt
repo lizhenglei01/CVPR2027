@@ -1,0 +1,22 @@
+任务契约:
+- 目标解释校准: 用户要的是“就地修复既有工作簿”，不是重建、不是替换关键输出为硬编码值；修复基准是 memo 描述的新 GTM 运营模式，兼容“previous format”的既有格式约定。
+- 目标对象: 桌面上的 `FY26_GTM_Planning_Model_Broken.xlsx`（最终仍以同一文件名原地保存）；权威解读素材为桌面上的 `GTM_Operating_Model_Change_Memo.pdf`。
+- 目标应用: WPS 表格（Spreadsheets）；工作簿必须由真实应用流程打开、编辑并保存。
+- 已验证环境事实: 无（本轮全部环境事实标为待验证，待 auditor 确认）。
+- 待验证假设: 两份素材位于桌面且可读；工作簿含 territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs 与图表；其中部分已被改成新逻辑、部分仍为旧逻辑。
+- 最终成功状态: 工作簿中各业务面（territory rollups、role assumptions、quota-carrying headcount、coverage logic、summary outputs、charts）口径一致地反映 memo 的新运营模式，同时保留既有格式约定与整体结构，并已由 WPS 表格原地保存为同名文件。
+- 权威输入闭包: 只认这两份桌面素材本身；不得自造新运营模式数值、默认值或替代素材。
+- 状态载体: 被 WPS 表格真实保存的工作簿文件本身（应用保存态），而非说明文字、截图或临时文件。
+- 状态产生流程: 通过 WPS 表格的正常打开—编辑—保存流程产生；不得用脚本或外部补丁伪造只有应用流程才应产生的状态。
+- 提交/持久化边界: 不得停在“已打开/已选中/已改单元格但未保存”；必须确认应用已写回同名文件。
+- 候选污染边界: 必须确认最终被团队消费的是这份同名工作簿；若出现副本、错误导出或其它路径的相似产物，需确认其不被消费。
+- 验收约束（逐条）:
+  1. 依据“Open … in WPS Spreadsheets / Edit and save … in place as 同名文件”：最终载体必须是同名工作簿的应用保存态；验证方式为在 WPS 中确认文件路径与名称且已保存；阻断条件为文件名改变、另存为新文件或仅停留未保存态。
+  2. 依据“use that memo to repair … consistent with the previous format”：修复口径必须逐条对齐 memo；验证方式为把 memo 要求与工作簿各业务面一一对照；阻断条件为未读 memo 即修改，或引入 memo 之外的规则。
+  3. 依据“territory rollups, role assumptions, quota-carrying headcount, coverage logic, summary outputs, and charts all reflect the new operating model”：六个业务面必须全部一致；验证方式为逐面核对；阻断条件为任一面仍残留旧逻辑或与新逻辑矛盾。
+  4. 依据“do not rebuild it from scratch … preserve the overall workbook structure”：工作表组织、既有结构、表间关系必须保留；验证方式为结构对照；阻断条件为整表重建或结构性删除。
+  5. 依据“do not replace key outputs with hard-coded values”：关键输出必须保持为公式/派生结果；验证方式为检查输出单元格是否由计算得出；阻断条件为把汇总或关键输出写成常数。
+  6. 依据“use role-appropriate currency, percentage, and headcount number formats”：数字格式须按角色语义匹配；验证方式为检查相应区域的数字格式；阻断条件为格式语义错配。
+  7. 依据“keep table borders and alignment consistent; retain clear title and header emphasis; make Summary/Total rows visually distinct; keep chart titles and legends readable”：视觉约定必须保持；验证方式为逐项目视核验；阻断条件为边框/对齐破坏、标题表头强调丢失、汇总行不再区分、图表标题或图例不可读。
+- 可接受证据: 来自真实屏幕的、可复现的观察，加 auditor 对工作簿保存态、六面口径、格式与图表的独立核验。
+- 不可接受捷径: 未读 memo 直接改；自造数值补位；重建工作簿；硬编码关键输出；只留草稿或预览；用文字说明或截图替代真实保存态。

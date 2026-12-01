@@ -1,0 +1,7 @@
+# Early official-compaction arm. The backend and summarizer remain the
+# DeepSeek Harness implementation; only the trigger threshold changes.
+- id: compaction-basic
+  config:
+    thresholdRatio: 0.10
+    retainRatio: 0.05
+    auto: true

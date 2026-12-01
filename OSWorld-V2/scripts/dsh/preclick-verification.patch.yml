@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-preclick-verification
+      name: /home/lzl/OSWorld-V2/scripts/dsh/preclick-verification.mjs

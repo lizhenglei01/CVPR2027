@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-executor-action-loop-v1
+      name: /home/lzl/OSWorld-V2/scripts/dsh/action-loop-v1.mjs

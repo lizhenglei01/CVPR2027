@@ -1,0 +1,120 @@
+检查后恢复 Router
+
+接入位置
+层次化检查项 → 自身证据评分与关系传递 → 综合支持分 → 最终状态对照
+→ plan_recovery / Controller.recover_inspection → Direct 或既有四专家归因。
+
+Router 不生成检查项、不重新计算证据分数，也不调用评分器。
+只有综合分，没有成品状态对照，不能形成直接修复。
+attach_final_observations(..., repair_proposals=...) 可在绑定对照后附上路由计划。
+Controller.recover_inspection 是显式入口；现有在线循环不会自行启用新流程。
+
+逐项决策
+1. 来源、引用或运行身份存在错误，交给归因调查，不能直接修改。
+2. 正反支持冲突、支持不足、成品状态未确定，进入 AMA。
+3. 有支持且成品符合该要求，继续，不宣称整个任务完成。
+4. 有支持且成品不符，还必须有明确位置、具体指令、范围内操作、
+   已知前提和可逆性评估；不需要改变执行方法时，才允许 Direct。
+5. 缺少可靠修复方案或需要改变方法时，进入已有四专家归因，
+   再复用原来的 Direct / Skill / Memory 等干预流程。
+
+2026-11-04 后续新增 UNKNOWN 阻断检查
+plan_recovery(..., uncertainty_assessments=...) 接收逐对作用评估：
+{repair_check_id, unknown_check_id, effect, reason, refs}。
+effect 为 INDEPENDENT、BLOCKING 或 UNRESOLVED。每个拟直接执行的修复
+必须覆盖整棵输入树中其他未确定项，focus 不能把它们屏蔽。
+只有有引用和理由的 INDEPENDENT 才允许这项 UNKNOWN 不阻挡该修复；
+BLOCKING、UNRESOLVED、漏项、重复评估和引用失败都阻止对应 Direct。
+未确定项与全部当前可执行修复独立时，保留为 DEFER，不标通过。
+这里的独立性是模型/调用方的语义判断，程序核验引用及完整性，不证明其正确。
+next_action 明确本轮是 ACTOR、AMA、DEFER 还是 CONTINUE；整体可保留 MIXED。
+Controller 的新参数和路由CLI --uncertainty-assessments 均可接入这些评估。
+
+模型评估适配：mam/inspection_repair_review.py。
+它允许每题按同一条件提出有成品偏差证据的局部修复，并评估其他 UNKNOWN。
+保留缺失条件、模型原文、引用校验和每个 UNKNOWN 的作用，不修改证据分。
+
+默认支持门槛为 0.5。分数 1 标记为 SUPPORTED，0.5 标记为 PREFERRED。
+后者可以支持有明确范围且可逆的局部尝试，但不是已经确认的事实。
+任何反向支持都会阻止直接修复。此门槛是恢复策略，不是校准概率。
+范围、前提、可逆性和是否需要改变方法属于调用方提供的评估，
+程序检查其结构和操作权限，不声称独立证明这些语义判断。
+
+混合与未知
+每个检查项单独路由。既有 Direct 又有 AMA 时保留 MIXED 和两个队列。
+Controller 先返回 Direct 的 Actor feedback，调用方修复后重新对照，
+再提交尚未解决的检查项。未知项不删除，绝不自动宣布整个任务完成。
+显式 focus_check_ids 只验证指定局部目标；其他项记入 excluded_from_focus。
+
+接口
+plan_recovery(bundle, tree, repair_proposals, focus_check_ids=None, min_support=0.5)
+Controller.recover_inspection(bundle, tree, repair_proposals,
+                             remaining=..., plan_only=True)
+plan_only=True 只归档并返回路由，不调用模型。
+非预览的 Direct 返回原有 RETRY + feedback，由 Actor 执行，不直接打补丁。
+非预览的 AMA 才调用既有专家适配器；不会改写已保存的旧专家输出。
+重新调用专家不能保证重现旧候选及顺序。
+
+离线命令
+PYTHONPATH=. python tools/route_inspection_recovery.py \
+  bundle.json compared_tree.json new_plan.json --repair-proposals repairs.json
+
+2026-11-04 归档验证
+runtime_runs/inspection_recovery_router_archive_replay_20261104_v3/SUMMARY.json
+T004 文献点击链接：正向 0.5、反向 0，原成品无链接 → Direct。
+T008 返程机票类别、Menlo Park 津贴类别：各正向 0.5、反向 0，
+原成品为 Travelling、归档优先要求为 Conference → Direct。
+保留原有分数、修改前文件哈希和旧的 Actor 修复指令，模型/Actor/评分器调用均为 0。
+仅验证三个已定位局部目标，不证明全任务能自动发现并选择这些目标。
+这是新增 UNKNOWN 阻断检查前的局部回放。现在不提供其他 UNKNOWN 的
+作用评估时，完整树中的未知项会阻挡旧的局部 Direct，不能再以此声称全题分流通过。
+这次没有重新独立验证修复方案的语义与风险，也没有执行新在线闭环。
+历史满分结果与本次路由验证是分段证据，不能写成新 Router 的端到端成绩。
+
+测试
+新增 Router 和评估适配测试 28 项通过；与相关回归合计 65 项通过。
+相关回归合计 114 项通过、3 项失败；失败均在现有专家提示词测试：
+固定提示词长度、指定短语存在性、提示词长度上限。
+本轮未修改专家提示词；未为了让回归通过而改写它们或调整这些断言。
+
+真实11题补测
+runtime_runs/inspection_uncertainty_routes_20261104/CONSOLIDATED_REPORT.json
+T004、T008及9个历史AMA案例都进入AMA，没有达到预期的两题Direct/九题AMA。
+模型均未提出局部修复，因此尚未在这些实际案例中进入逐对UNKNOWN作用判断。
+T004、T008的目标要求仅有0.5暂定支持，模型认为关键适用前提未明确，未授权修改。
+这暴露了自动生成可靠局部修复方案与旧人工提供修复合同之间的差距，
+不能靠忽略 UNKNOWN、导入成功答案或按任务编号分流来掩盖。
+
+2026-11-05 修复与开发回归（以下为最新行为）
+结果：runtime_runs/inspection_router_fix_20261105/REPORT.txt。
+修复了综合支持分缺少传递依据、却携带旧自身证据理由的输入不一致。
+输入现在提供冻结的评分路径、供体证明、共享情境及未独立确认的语义标记。
+
+Direct 分为 CONFIRMED 与 TRIAL。0.5偏好只能进入有完整合同的可逆TRIAL，
+不能改称确认事实。合同必须列假设、写范围、核验、回退和接受/拒绝条件，
+并采用LOCAL_ONLY_UNTIL_VALIDATED。来源支持不足或无法确定具体操作仍进入AMA。
+preconditions_known=False 的TRIAL只允许READ_ONLY_PREFLIGHT：
+Actor核实已识别来源并报告，不能编辑、保存、上传或提交，之后再重新路由。
+这不是把缺少操作参数标成已知，也不是直接批准后续编辑。
+
+UNKNOWN可使用JOINT_TRIAL，前提是另一项也有正向且无反向支持，
+同判断组、共享已有评分情境，且明确纳入同一合同的待验证解释。
+不允许用它绕过零支持项目或不存在的必要事实。
+
+引用校验保留成品观察与参照依据的角色：比较必须有成品原文，
+其他参照引用另存，不把它们误当成成品观察。
+作用评估中的重复引文优先绑定到已核实的目标上下文；否则保留全部匹配位置，
+不选文件中第一次出现，也不增加证据权重。目标状态定位仍要求精确引用。
+情境别名只有与现存判断组/情境/证明单元完整对应时才能规范化。
+
+开发回归：T004下一步Actor只读核实网址；T008下一步Actor本地联合试验；
+T010/T020/T029/T034/T035/T038/T045/T076/T101下一步AMA。
+T004/T008全任务状态仍为MIXED，其他未知和待查项未消除。
+这些是优先处理路径，非互斥整题分类，也非新的修复满分成绩。
+
+四专家的新检查后入口使用EXPLORE_BEFORE_EXECUTION：
+生成允许缺少完整证明的可验证猜想，保存exploratory_hypotheses。
+未通过执行证据门槛的候选也保留为UNRESOLVED，原证据声称不因此被采纳；
+它们execution_authorized=False，不能直接交付修改或激活Memory/Skill。
+旧入口不追加该提示词；新入口和相关纯程序逻辑经过测试，
+本次没有重跑四专家生成、Actor或评分器。相关测试75项通过。

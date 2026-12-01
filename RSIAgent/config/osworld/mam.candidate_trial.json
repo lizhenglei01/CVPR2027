@@ -1,0 +1,7 @@
+{
+  "trigger_policy": "event",
+  "progress_parse_reports": false,
+  "evidence_aware_verifier": true,
+  "post_score_diagnosis_enabled": true,
+  "post_score_candidate_direct_score": true
+}

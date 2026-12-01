@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Surface marker viewer</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c8c8c8;font:14px sans-serif}
+#view{width:100vw;height:100vh;display:block;touch-action:none}
+#panel{position:fixed;top:10px;left:10px;background:#fffef0ee;padding:10px;max-width:360px;max-height:calc(100vh - 40px);overflow:auto;border-radius:6px;box-shadow:0 2px 12px #5556}
+#panel label{display:block;margin:5px 0}#panel button{margin:3px 3px 3px 0}#status{font:12px monospace;white-space:pre-wrap}
+#markers{position:fixed;inset:0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;color:white;font:bold 13px sans-serif;text-shadow:0 1px 2px black;box-shadow:0 1px 4px black;pointer-events:auto;cursor:pointer}
+.marker[data-region="upper"]{background:#d83b36}.marker[data-region="middle"]{background:#176bb5}.marker[data-region="lower"]{background:#349450}.marker[data-region="other"]{background:#9656a4}
+</style>
+<canvas id="view"></canvas><div id="markers"></div>
+<aside id="panel"><b>Surface marker viewer</b>
+<label>Choose local GLB: <input id="file" type="file" accept=".glb,model/gltf-binary"></label>
+<label>Model file: <input id="model" value="model.glb" size="24"></label>
+<button id="load">Load model</button>
+<label>Region: <select id="region"><option>upper</option><option>middle</option><option>lower</option><option>other</option></select></label>
+<label>Mode: <select id="mode"><option value="mark">mark on click</option><option value="rotate">rotate only</option></select></label>
+<button id="export">Export inventory</button><button id="clear">Clear markers</button>
+<div id="status">Loading…</div><ol id="inventory"></ol>
+<small>Drag: rotate. Wheel: zoom. Click: mark selected region. Click a number: remove it. The model file is never changed.</small>
+</aside>
+<script>
+(() => {
+const canvas=document.getElementById('view'),gl=canvas.getContext('webgl',{preserveDrawingBuffer:true});
+const status=document.getElementById('status'),list=document.getElementById('inventory'),layer=document.getElementById('markers');
+if(!gl){status.textContent='WebGL is unavailable';return}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], sub=(a,b)=>a.map((v,i)=>v-b[i]),
+add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),norm=a=>mul(a,1/(Math.hypot(...a)||1));
+let model,az=0,el=0,radius=1,target=[0,0,0],markers=[],nextId=1,modelPath='model.glb';
+function camera(){const a=az*Math.PI/180,e=el*Math.PI/180;const eye=[Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a)];const right=norm(cross([0,1,0],eye));const up=norm(cross(eye,right));return {eye,right,up,aspect:canvas.width/canvas.height}}
+function project(p,c){const v=sub(p,target);return {x:canvas.width/2+dot(v,c.right)*canvas.height/(2*radius),y:canvas.height/2-dot(v,c.up)*canvas.height/(2*radius),depth:dot(v,c.eye)}}
+function ray(x,y,c){const lateral=mul(c.right,(x-canvas.width/2)*2*radius/canvas.height);const vertical=mul(c.up,(canvas.height/2-y)*2*radius/canvas.height);return {origin:add(add(add(target,lateral),vertical),mul(c.eye,1000)),dir:mul(c.eye,-1)}}
+function pick(x,y,c=camera()){
+ const {origin,dir}=ray(x,y,c),P=model.positions,I=model.indices;let best=null,bestT=Infinity;
+ for(let j=0;j<I.length;j+=3){const a=I[j]*3,b=I[j+1]*3,d=I[j+2]*3;
+  const v0=[P[a],P[a+1],P[a+2]],v1=[P[b],P[b+1],P[b+2]],v2=[P[d],P[d+1],P[d+2]],e1=sub(v1,v0),e2=sub(v2,v0),h=cross(dir,e2),det=dot(e1,h);
+  if(Math.abs(det)<1e-8)continue;const inv=1/det,s=sub(origin,v0),u=inv*dot(s,h);if(u<0||u>1)continue;
+  const q=cross(s,e1),v=inv*dot(dir,q);if(v<0||u+v>1)continue;
+  const t=inv*dot(e2,q);if(t>0&&t<bestT){bestT=t;best={point:add(origin,mul(dir,t)),triangle:j/3,t}}
+ }
+ return best;
+}
+function compile(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+function identity4(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}
+function multiply4(a,b){const out=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];out[c*4+r]=v}return out}
+function local4(node){if(node.matrix)return node.matrix;const [x,y,z,w]=node.rotation||[0,0,0,1],[sx,sy,sz]=node.scale||[1,1,1],[tx,ty,tz]=node.translation||[0,0,0];return [
+ (1-2*(y*y+z*z))*sx,2*(x*y+z*w)*sx,2*(x*z-y*w)*sx,0,
+ 2*(x*y-z*w)*sy,(1-2*(x*x+z*z))*sy,2*(y*z+x*w)*sy,0,
+ 2*(x*z+y*w)*sz,2*(y*z-x*w)*sz,(1-2*(x*x+y*y))*sz,0,
+ tx,ty,tz,1]}
+function meshWorld4(doc){const matches=[];function visit(index,parent){const node=doc.nodes[index],world=multiply4(parent,local4(node));if(node.mesh!==undefined)matches.push({mesh:node.mesh,world});for(const child of node.children||[])visit(child,world)}
+ const scene=doc.scenes?.[doc.scene||0];for(const root of scene?.nodes||[])visit(root,identity4());if(matches.length!==1||matches[0].mesh!==0)throw Error('This viewer supports one scene mesh instance');return matches[0].world}
+function transformPositions(positions,m){const out=new Float32Array(positions.length);for(let i=0;i<positions.length;i+=3){const x=positions[i],y=positions[i+1],z=positions[i+2];out[i]=m[0]*x+m[4]*y+m[8]*z+m[12];out[i+1]=m[1]*x+m[5]*y+m[9]*z+m[13];out[i+2]=m[2]*x+m[6]*y+m[10]*z+m[14]}return out}
+const program=gl.createProgram();
+gl.attachShader(program,compile(gl.VERTEX_SHADER,`attribute vec3 pos;attribute vec2 uv;uniform vec3 target,right,up,eye;uniform float radius,aspect;varying vec2 tex;void main(){vec3 p=pos-target;gl_Position=vec4(dot(p,right)/(radius*aspect),dot(p,up)/radius,-dot(p,eye)/100.0,1.0);tex=uv;}`));
+gl.attachShader(program,compile(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 tex;uniform sampler2D image;void main(){gl_FragColor=texture2D(image,tex);}`));gl.linkProgram(program);gl.useProgram(program);
+function draw(){if(!model)return;canvas.width=innerWidth;canvas.height=innerHeight;gl.viewport(0,0,canvas.width,canvas.height);const c=camera();for(const [name,value]of Object.entries({target,right:c.right,up:c.up,eye:c.eye}))gl.uniform3fv(gl.getUniformLocation(program,name),value);gl.uniform1f(gl.getUniformLocation(program,'radius'),radius);gl.uniform1f(gl.getUniformLocation(program,'aspect'),c.aspect);gl.enable(gl.DEPTH_TEST);gl.clearColor(.78,.78,.78,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,model.indices.length,gl.UNSIGNED_INT,0);
+ layer.replaceChildren();for(const m of markers){const p=project(m.point,c);if(p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)continue;const hit=pick(p.x,p.y,c);if(!hit||Math.hypot(...sub(hit.point,m.point))>radius*.035)continue;const e=document.createElement('div');e.className='marker';e.dataset.region=m.region;e.textContent=m.id;e.style.left=p.x+'px';e.style.top=p.y+'px';e.title='Remove marker '+m.id;e.onclick=()=>{markers=markers.filter(x=>x.id!==m.id);draw()};layer.append(e)}
+ list.replaceChildren();for(const m of markers){const li=document.createElement('li');li.textContent=`#${m.id} ${m.region} (${m.point.map(v=>v.toFixed(2)).join(', ')})`;list.append(li)}
+ const counts={};for(const m of markers)counts[m.region]=(counts[m.region]||0)+1;status.textContent=`az=${az.toFixed(1)}° el=${el.toFixed(1)}° | markers=${markers.length}\n${JSON.stringify(counts)}`;
+}
+async function load(){const chosen=document.getElementById('file').files[0];modelPath=chosen?chosen.name:document.getElementById('model').value;status.textContent='Loading '+modelPath;const bytes=chosen?await chosen.arrayBuffer():await(await fetch(modelPath)).arrayBuffer(),dv=new DataView(bytes),jsonLength=dv.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,jsonLength))),bin=28+jsonLength;
+ if(doc.meshes.length!==1||doc.meshes[0].primitives.length!==1)throw Error('This viewer supports one GLB mesh primitive');
+ const prim=doc.meshes[0].primitives[0];function read(index){const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],offset=bin+(v.byteOffset||0)+(a.byteOffset||0);if(a.byteOffset&&v.byteStride)throw Error('Interleaved accessors unsupported');const raw=new Uint8Array(bytes,offset,a.count*(a.type==='VEC3'?12:a.type==='VEC2'?8:a.componentType===5125?4:2));const data=raw.slice().buffer;return a.componentType===5125?new Uint32Array(data):a.componentType===5123?new Uint16Array(data):new Float32Array(data)}
+ const positions=transformPositions(read(prim.attributes.POSITION),meshWorld4(doc)),uv=read(prim.attributes.TEXCOORD_0),indices=read(prim.indices);model={positions,uv,indices};
+ for(const [name,data,size]of [['pos',positions,3],['uv',uv,2]]){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0)}
+ gl.getExtension('OES_element_index_uint');const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);const image=doc.images[0],view=doc.bufferViews[image.bufferView],blob=new Blob([new Uint8Array(bytes,bin+view.byteOffset,view.byteLength)],{type:image.mimeType}),im=new Image();im.src=URL.createObjectURL(blob);await im.decode();const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ const xs=[],ys=[],zs=[];for(let i=0;i<positions.length;i+=3){xs.push(positions[i]);ys.push(positions[i+1]);zs.push(positions[i+2])}const lo=[Math.min(...xs),Math.min(...ys),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...ys),Math.max(...zs)];target=lo.map((v,i)=>(v+hi[i])/2);radius=Math.max(...hi.map((v,i)=>v-lo[i]))*.8;markers=[];nextId=1;draw();}
+let start=null;canvas.onpointerdown=e=>{start={x:e.clientX,y:e.clientY,az,el};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>3){az=start.az+dx*.3;el=Math.max(-85,Math.min(85,start.el+dy*.3));draw()}};
+canvas.onpointerup=e=>{if(!start)return;const moved=Math.hypot(e.clientX-start.x,e.clientY-start.y)>3;start=null;if(!moved&&model&&document.getElementById('mode').value==='mark'){const h=pick(e.clientX,e.clientY);if(h){markers.push({id:nextId++,region:document.getElementById('region').value,point:h.point,triangle:h.triangle});draw()}}};
+canvas.onwheel=e=>{radius*=Math.exp(e.deltaY*.001);draw();e.preventDefault()};onresize=draw;
+document.getElementById('load').onclick=()=>load().catch(e=>status.textContent=e.stack);
+document.getElementById('file').onchange=()=>load().catch(e=>status.textContent=e.stack);
+document.getElementById('clear').onclick=()=>{markers=[];nextId=1;draw()};
+document.getElementById('export').onclick=()=>{const content=JSON.stringify({model:modelPath,view:{az,el,radius},markers,counts:Object.fromEntries(['upper','middle','lower','other'].map(r=>[r,markers.filter(m=>m.region===r).length]))},null,2),blob=new Blob([content],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='marker_inventory.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+window.markerViewer={setView:(a,e)=>{az=a;el=e;draw()},getMarkers:()=>markers.map(m=>({...m})),getState:()=>({az,el,radius,target,modelLoaded:!!model}),markAt:(x,y,region)=>{const h=pick(x,y);if(!h)return null;const m={id:nextId++,region,point:h.point,triangle:h.triangle};markers.push(m);draw();return m}};
+if(location.protocol!=='file:')load().catch(e=>status.textContent=e.stack);else status.textContent='Choose a local GLB file to begin.';
+})();
+</script></html>

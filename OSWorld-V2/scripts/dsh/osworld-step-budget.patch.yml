@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-shared-step-budget
+      name: /home/lzl/OSWorld-V2/scripts/dsh/osworld-step-budget.mjs

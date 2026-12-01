@@ -1,0 +1,74 @@
+Failure-Signal-Guided Recovery Routing — standalone prototype
+
+Implementation
+  mam/failure_signal_router.py
+  tools/route_failure_signals.py
+  tests/test_failure_signal_router.py
+
+This prototype selects the first diagnostic path, not a repair or task verdict.
+It does not call the Actor, Verifier, evaluator, Skill generator or Memory writer.
+Neither route is declared superior for a task, and UNKNOWN does not prove failure.
+
+Input
+  An existing evidence_bundle.json, the matching original summary context,
+  and an explicit pre-repair iteration cutoff. The caller must designate the
+  actual pre-repair assets. The router verifies text hashes/run identity and
+  historical citation ownership, but cannot independently date an artifact.
+  Evaluation/diagnosis files and later history are rejected at the boundary.
+  Material summaries and per-step sentences are navigation. Original summary
+  quotations are exposed with source IDs/spans. Assets fall back to full text
+  when no valid summary quotations exist. Invalid summary references are logged.
+  Missing extraction/summary coverage is preserved, not converted to evidence.
+
+Model output
+  C checkability: concrete results and comparison evidence available.
+  P process_anomaly: consequential historical premise/method worth challenging.
+  U unresolved_uncertainty: a material unresolved fact/interpretation affects action.
+  Each signal is true, false or null, with reason, cited facts, missing facts and
+  alternative readings. false means no signal found IN THE SUPPLIED SCOPE.
+  It does not establish absence throughout the original run.
+  These are diagnostic signals, NOT evidence strength/probability scores.
+
+Deterministic rule
+  P=true OR U=true                         -> AMA
+  C=true AND P=false AND U=false           -> Inspection
+  otherwise                               -> AMA (conservative fallback)
+
+Citation/schema errors downgrade the affected signal to null. Quotation and
+structure validation do not prove the model's semantic signal assignment.
+The model cannot select a route in its output; extra route fields fail schema
+validation. The rule engine never examines task IDs or previous route success.
+Explicit task/run metadata is omitted from the model packet; legitimate task
+text and original quotations can still reveal the task's identity or filenames.
+
+Lifecycle
+  start_recovery initializes a diagnostic state. transition_recovery permits at
+  most one switch between Inspection and AMA with cited context and a reason.
+  Defer remains available, including after the switch. These functions only
+  record transitions; no online dispatch or tool/repair authorization is added.
+  AMA may later produce Direct, Skill, Memory, requests for evidence or Defer.
+
+Prepare only (no model calls)
+  PYTHONPATH=. python tools/route_failure_signals.py \
+    BUNDLE.json CONTEXT.json NEW_OUTPUT --cutoff-iteration N
+
+One live extraction followed by deterministic routing
+  Add --live. The CLI uses an empty model workspace, disables host tools/apps,
+  and records model input, raw and validated signals, source-boundary audit,
+  validation errors, decision and recovery state. Transport errors remain
+  unknown signals and take the labelled fallback; they do not prove task error.
+
+Validate an already saved model response
+  Add --signals-json SIGNALS.json instead of --live. This is replay validation,
+  not a new model experiment. No cached route or old task score is loaded.
+
+Validation and limits
+  Unit tests cover explicit routing, unknown/error handling, cross-run/later
+  evidence rejection, citation visibility, model-route injection, content hashes,
+  one-switch budget and Defer. These test implementation, not routing accuracy.
+  Preparation on T029 and T076 reuses the existing source/summary packets and
+  retains their known citation/extraction shortcomings. No live routing result
+  or 2:9 split has been established. The previously discussed 11 tasks are
+  development cases; evaluating on them is not independent generalization.
+  Unseen pre-repair trajectories and matched-budget downstream trials are needed
+  to measure route quality, diagnostic cost and recovery benefit.

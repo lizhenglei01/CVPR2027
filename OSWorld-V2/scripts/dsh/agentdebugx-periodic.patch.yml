@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-agentdebugx-periodic
+      name: /home/lzl/OSWorld-V2/scripts/dsh/agentdebugx-periodic.mjs

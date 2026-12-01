@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-reliable-input-verification
+      name: /home/lzl/OSWorld-V2/scripts/dsh/reliable-input-verification.mjs

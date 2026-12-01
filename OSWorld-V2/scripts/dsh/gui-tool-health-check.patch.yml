@@ -1,0 +1,3 @@
+- insert:
+    - id: osworld-gui-tool-health-check
+      name: /home/lzl/OSWorld-V2/scripts/dsh/gui-tool-health-check.mjs

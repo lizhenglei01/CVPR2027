@@ -1,0 +1,23 @@
+{
+  "trigger_policy": "goal",
+  "progress_parse_reports": true,
+  "goal_failed_attempts": 2,
+  "diagnosis_cooldown_iters": 20,
+  "max_evolutions": 3,
+  "memory_enabled": true,
+  "skill_enabled": true,
+  "evolution_enabled": true,
+  "field_evidence_check_enabled": true,
+  "seed_library_enabled": true,
+  "seed_review_required": true,
+  "seed_top_k": 5,
+  "seed_min_score": 0.12,
+  "promote_enabled": false,
+  "promote_after_behavior_confirmation": true,
+  "promote_root": "",
+  "seed_roots": [
+    "/mnt/docker_disk/tmp/data/OSWorld-V2/third_party/MMSkills/full_skills_library/ubuntu",
+    "/mnt/docker_disk/tmp/data/external_skill_sources/a-evolve/seed_workspaces/osworld/skills",
+    "/mnt/docker_disk/tmp/data/external_skill_sources/Skill-Evo4GUI/skills"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "protocol": "online_mam_v1_comparison",
+  "task_scope": ["task_005", "task_012", "task_044"],
+  "selection_reason": {
+    "task_005": "multi-file browser insurance workflow; partial official score history",
+    "task_012": "document/PDF reading and ordered file operations; prior scroll failures",
+    "task_044": "Shotcut media editing; distinct desktop application and export constraints"
+  },
+  "arms": [
+    {"name": "rsi_original", "mode": "rsi", "budget_actor_iters": 500,
+     "budget_total_role_rounds": 500},
+    {"name": "rsi_monitor_retry", "mode": "rsi_monitor_only", "budget_actor_iters": 500,
+     "budget_total_role_rounds": 500},
+    {"name": "online_mam_v1", "mode": "mam", "budget_actor_iters": 500,
+     "budget_total_role_rounds": 500}
+  ],
+  "online_evaluator_feedback": false,
+  "official_evaluator": "after_agent_only",
+  "score_selection": "one_predeclared_run_per_arm",
+  "history_best_score_is_not_used_for_selection": true,
+  "required_artifacts": [
+    "result.json", "transcript.json", "mam/events.jsonl", "mam/state.json",
+    "mam/summary.json", "mam/versions/*/candidate.json", "mam/versions/*/gate.json"
+  ],
+  "required_metrics": [
+    "actor_iters", "programs_run", "verifier_turns", "mam_llm_calls",
+    "token_usage_by_role", "evolution_attempts", "trigger_reasons",
+    "candidate_accepts", "candidate_rollbacks", "behavior_confirmations",
+    "environment_rollback_performed"
+  ]
+}

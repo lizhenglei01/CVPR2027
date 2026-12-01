@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "skills": [],
+  "failure_experiences": [
+    {
+      "signature": {
+        "action": "click",
+        "target": "System Check 对话框的 Close 按钮",
+        "purpose": "关闭遮挡表格的 WPS System Check 对话框",
+        "expected_effect": "System Check 对话框消失，露出下方表格内容",
+        "local_stage": "清除阻塞弹窗"
+      },
+      "context": {
+        "app_scope": "fy26_gtm_planning_model_broken.xlsx",
+        "window_type": "fy26_gtm_planning_model_broken.xlsx - wps office",
+        "dialog_type": "none",
+        "semantic_stage": "清除阻塞弹窗"
+      },
+      "source_task": "080",
+      "seen_at": "2026-09-20T11:31:49.937Z"
+    },
+    {
+      "signature": {
+        "action": "click",
+        "target": "WPS Office 提示框的 OK 按钮",
+        "purpose": "关闭最顶层 WPS Office 默认程序提示框，解除对表格的遮挡",
+        "expected_effect": "WPS Office 默认程序提示框关闭，露出下方 System Check 对话框",
+        "local_stage": "清除阻塞弹窗（第二层）"
+      },
+      "context": {
+        "app_scope": "fy26_gtm_planning_model_broken.xlsx",
+        "window_type": "fy26_gtm_planning_model_broken.xlsx - wps office",
+        "dialog_type": "none",
+        "semantic_stage": "清除阻塞弹窗（第二层）"
+      },
+      "source_task": "080",
+      "seen_at": "2026-09-20T11:32:00.471Z"
+    },
+    {
+      "signature": {
+        "action": "click",
+        "target": "WPS Office 提示框（修正坐标）",
+        "purpose": "按控制器强制修正坐标定位 WPS Office 提示框控件",
+        "expected_effect": "最顶层 WPS Office 提示框被关闭或焦点落到其上，便于下一步处理",
+        "local_stage": "清除阻塞弹窗（第二层）"
+      },
+      "context": {
+        "app_scope": "fy26_gtm_planning_model_broken.xlsx",
+        "window_type": "fy26_gtm_planning_model_broken.xlsx - wps office",
+        "dialog_type": "none",
+        "semantic_stage": "清除阻塞弹窗（第二层）"
+      },
+      "source_task": "080",
+      "seen_at": "2026-09-20T11:32:08.327Z"
+    },
+    {
+      "signature": {
+        "action": "keypress",
+        "target": "WPS Office 提示框默认按钮 OK",
+        "purpose": "以便捷的键盘方式关闭最顶层 WPS Office 提示框，解除对表格的遮挡",
+        "expected_effect": "WPS Office 提示框的默认 OK 按钮被触发，提示框关闭",
+        "local_stage": "清除阻塞弹窗（第二层）"
+      },
+      "context": {
+        "app_scope": "fy26_gtm_planning_model_broken.xlsx",
+        "window_type": "fy26_gtm_planning_model_broken.xlsx - wps office",
+        "dialog_type": "none",
+        "semantic_stage": "清除阻塞弹窗（第二层）"
+      },
+      "source_task": "080",
+      "seen_at": "2026-09-20T11:32:15.493Z"
+    }
+  ],
+  "updated_at": "2026-09-20T11:32:15.493Z"
+}

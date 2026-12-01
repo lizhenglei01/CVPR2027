@@ -1,0 +1,30 @@
+{
+  "selection": "Cross-task low-score traces; post-hoc scores are not supplied to diagnostics",
+  "cases": [
+    {
+      "name": "T007",
+      "run": "results/task_007/seed0_rsi_scope82_relay_20261011_restart_task_007_retry_20261011_172607_4e00ff",
+      "cutoff": 30
+    },
+    {
+      "name": "T057",
+      "run": "results/task_057/seed0_task_057_relay_roundonly_20261010_1818",
+      "cutoff": 59
+    },
+    {
+      "name": "T085",
+      "run": "results/task_085/seed0_t085_relay_retry1_20261013_133321_task_085_repeat1",
+      "cutoff": 45
+    },
+    {
+      "name": "T089",
+      "run": "results/task_089/seed0_rsi_queue_045_108_20261009_task_089",
+      "cutoff": 7
+    },
+    {
+      "name": "T103",
+      "run": "results/task_103/seed0_rsi_scope82_relay_20261011_restart_task_103",
+      "cutoff": 28
+    }
+  ]
+}
